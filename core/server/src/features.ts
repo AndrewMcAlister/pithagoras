@@ -1,3 +1,4 @@
+import { homedir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { piAgentDir } from "./pi-settings.js";
@@ -12,7 +13,8 @@ export const isLocalSource = (source: string): boolean => !/^(npm|git|github|htt
 
 /** A package pi lists by its folder, as a full path: relative to pi's own folder, `~` for home, a `file://` address as that path. */
 export function localPackagePath(source: string, agentDir = piAgentDir()): string {
-  const home = process.env.HOME ?? "~";
+  // The account's home, as pi resolves `~`: `$HOME` is not set on Windows.
+  const home = homedir();
   const text = source.trim();
   if (/^file:\/\//.test(text)) {
     try {

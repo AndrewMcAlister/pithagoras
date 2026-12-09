@@ -1,0 +1,6 @@
+# Built by build.mjs (the portal's npm run build), not kept in git.
+/server.js
+/node_modules/
+
+# What running the engine writes beside itself.
+__pycache__/

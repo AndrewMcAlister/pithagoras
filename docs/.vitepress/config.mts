@@ -59,6 +59,7 @@ export default defineConfig({
           { text: "Documents", link: "/guide/documents" },
           { text: "Git", link: "/guide/git" },
           { text: "Terminal and background jobs", link: "/guide/terminal" },
+          { text: "The screen", link: "/guide/screen" },
           { text: "Memory and audit", link: "/guide/memory" },
           { text: "Media", link: "/guide/media" },
           { text: "Kanban", link: "/guide/kanban" },

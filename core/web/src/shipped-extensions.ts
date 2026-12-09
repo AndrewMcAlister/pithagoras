@@ -20,6 +20,7 @@ const KNOWN: Record<string, { label: string; line: string }> = {
   "pithagoras-understory": { label: msg("Understory"), line: msg("The agent's memory: notes it keeps, which you can read") },
   "pithagoras-kanban": { label: msg("Kanban"), line: msg("Boards beside a chat, which the agent keeps track of its work on") },
   "pithagoras-creator": { label: msg("Creator mode"), line: msg("A chat mode in which the agent writes extensions for the portal") },
+  "pithagoras-screen": { label: msg("Screen"), line: msg("A picture of the screen the portal runs on, for the agent to look at") },
   "pithagoras-subagent": { label: msg("Subagents"), line: msg("Hand a task to a second agent, and watch every subagent at work") },
 };
 

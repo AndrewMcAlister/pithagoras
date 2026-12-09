@@ -17,6 +17,7 @@ import { isServing, serverFailure, serverHalfStatus, serverHalvesStanding, serve
 import { logFileLine } from "../logs.js";
 import { planInstall, type InstalledExtension } from "../install-plan.js";
 import { extensionPresets } from "../default-extensions.js";
+import { piCommand } from "../pi/package.js";
 
 const run = promisify(execFile);
 
@@ -228,7 +229,8 @@ let listed: { stamp: string; value: Promise<{ spec: string; path?: string; scope
 function installedPackages(settings: Record<string, unknown>) {
   const stamp = JSON.stringify(settings.packages ?? null);
   if (listed?.stamp !== stamp) {
-    const value = run("pi", ["list"], { timeout: 60_000 }).then(({ stdout }) => parseList(stdout));
+    const pi = piCommand(["list"]);
+    const value = run(pi.command, pi.args, { timeout: 60_000 }).then(({ stdout }) => parseList(stdout));
     listed = { stamp, value };
     value.catch(() => { if (listed?.value === value) listed = undefined; });
   }

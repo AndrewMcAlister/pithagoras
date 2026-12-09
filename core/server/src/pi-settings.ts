@@ -1,4 +1,5 @@
 import { mkdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { writeFileAtomic } from "./atomic-write.js";
 
@@ -8,10 +9,17 @@ import { writeFileAtomic } from "./atomic-write.js";
  * The portal edits it (Advanced), scans it for extension keys, and reads its
  * `default*` entries as the fallback for new sessions, so the path lives in one
  * place rather than being rebuilt at each call site.
+ *
+ * Found as pi finds it (its getAgentDir): the variable it names, else `~/.pi/agent`
+ * for the account's home. That home is the system's, not `$HOME`, which Windows
+ * does not set — read from there, the portal kept its own models.json and
+ * auth.json in a folder pi never opens, so a provider saved in Settings was
+ * missing from the model menu and the setup assistant never had a model to
+ * offer. Windows' `~` is the same folder pi resolves, so both read one set.
  */
 export const piAgentDir = (): string =>
   process.env.PI_CODING_AGENT_DIR?.trim() ||
-  path.join(process.env.HOME || "/data/home", ".pi", "agent");
+  path.join(homedir(), ".pi", "agent");
 
 export const piSettingsPath = (): string => path.join(piAgentDir(), "settings.json");
 

@@ -1393,6 +1393,8 @@ const de: Locale = {
     "Boards beside a chat, which the agent keeps track of its work on": "Boards neben einem Chat, auf denen der Agent seine Arbeit festhält",
     "Creator mode": "Creator-Modus",
     "A chat mode in which the agent writes extensions for the portal": "Ein Chat-Modus, in dem der Agent Erweiterungen für das Portal schreibt",
+    "Screen": "Bildschirm",
+    "A picture of the screen the portal runs on, for the agent to look at": "Ein Bild des Bildschirms, auf dem das Portal läuft, das der Agent sich ansieht",
     "Subagents": "Subagenten",
     "Hand a task to a second agent, and watch every subagent at work": "Eine Aufgabe an einen zweiten Agenten übergeben und jedem Subagenten bei der Arbeit zusehen",
     "{settings} → {providers} opens this assistant again.": "{settings} → {providers} öffnet diesen Assistenten wieder.",

@@ -31,8 +31,9 @@ it is in the model menu once a key is set.
 ### Where things are kept
 
 pi keeps servers reached by URL in `models.json`, and keys for hosted services
-in `auth.json`, both under `~/.pi/agent` (on the data volume in the container —
-see [Volumes](/guide/deploying#volumes)). The portal writes them the way pi
+in `auth.json`, both under `~/.pi/agent` — the folder pi itself uses: on the data
+volume in the container (see [Volumes](/guide/deploying#volumes)), and on
+Windows `%USERPROFILE%\.pi\agent`. The portal writes them the way pi
 reads them and keeps whatever it knows nothing about, so a file edited by hand
 survives. A `models.json` with comments is copied to a `.bak` file before it is
 rewritten, and one that cannot be read is left untouched with the reason.

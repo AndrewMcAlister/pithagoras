@@ -31,7 +31,9 @@ const missing = Object.entries(lock?.packages ?? {}).filter(
 );
 if (missing.length) {
   console.log(`pithagoras-git: installing its packages (${missing.length})`);
-  execFileSync(process.platform === "win32" ? "npm.cmd" : "npm", ["ci", "--ignore-scripts", "--no-audit", "--no-fund", "--prefer-offline"], { cwd: HERE, stdio: "inherit" });
+  // npm.cmd is not started without a shell since Node 20.12 (CVE-2024-27980): npm goes through the shell, as one command.
+  const npm = process.platform === "win32" ? "npm.cmd" : "npm";
+  execFileSync(`${npm} ci --ignore-scripts --no-audit --no-fund --prefer-offline`, { cwd: HERE, stdio: "inherit", shell: true });
 }
 
 await buildExtension({ dir: HERE, tailwind: true, server: "src/server.ts" });

@@ -4,10 +4,11 @@ import { existsSync, readFileSync } from "node:fs";
 import { piSettingsPath, readPiSettings, writePiSettingsText } from "../pi-settings.js";
 import { sourceOf } from "../extension-switch.js";
 import { piPackageArg } from "../features.js";
+import { piCommand } from "../pi/package.js";
 import { ADAPTER_PACKAGE } from "../mcp-migration.js";
 import { packageRemoved } from "../db.js";
 import express, { type Router } from "express";
-import semver from "semver";
+import { isSpec } from "../package-spec.js";
 import { searchCatalog } from "../catalog.js";
 import { oneAtATime } from "../one-at-a-time.js";
 import { afterDefaultsInstalled, followPackages } from "./extensions.js";
@@ -29,8 +30,9 @@ export function pi(args: string[]): Promise<{ stdout: string; stderr: string }> 
 const changing = oneAtATime();
 
 async function runPi(args: string[]): Promise<{ stdout: string; stderr: string }> {
+  const { command, args: argv } = piCommand(args);
   try {
-    return await run("pi", args, { timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
+    return await run(command, argv, { timeout: 120_000, maxBuffer: 4 * 1024 * 1024 });
   } catch (e) {
     const err = e as { stdout?: string; stderr?: string; message: string };
     throw new Error((err.stderr || err.stdout || err.message).trim());
@@ -38,16 +40,9 @@ async function runPi(args: string[]): Promise<{ stdout: string; stderr: string }
 }
 
 // A package spec is passed to the CLI as a single argument (never a shell
-// string), but keep it to shapes pi documents so typos fail fast and nothing
-// odd reaches execFile.
-const SPEC_RE = /^(npm:|git:|https:\/\/|\.{0,2}\/)[\w@./:+-]+$/;
-/** An npm package within a range of versions, as an extension that requires it says it: `npm:<name>@^1.0.0` (see install-plan.ts). */
-const inRange = (spec: string) => {
-  const match = /^npm:((?:@[\w.~-]+\/)?[\w.~-]+)@(.+)$/.exec(spec);
-  return !!match && semver.validRange(match[2]) !== null;
-};
-const isSpec = (spec: unknown): spec is string => typeof spec === "string" && (SPEC_RE.test(spec) || inRange(spec));
-
+// string); the shapes pi documents are in package-spec.ts. A folder needs its
+// full path: pi reads a relative one from where it runs, which is not a place the
+// portal can promise.
 export function packagesRouter(): Router {
   const router = express.Router();
 
@@ -75,7 +70,7 @@ export function packagesRouter(): Router {
     const spec = req.body?.spec;
     if (!isSpec(spec)) {
       return res.status(400).json({
-        error: "Spec must look like npm:pkg@1.0.0, git:github.com/user/repo, https://…, or a path",
+        error: "Spec must look like npm:pkg@1.0.0, git:github.com/user/repo, https://…, or the full path of a folder",
       });
     }
     // Beside the portal's own MCP support it would read the same mcp.json with its own rules and reach tools a chat has switched off.

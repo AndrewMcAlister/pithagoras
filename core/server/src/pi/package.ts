@@ -44,6 +44,18 @@ export function piCli(): string | undefined {
 }
 
 /**
+ * The command that runs pi, and what follows it.
+ *
+ * `pi` on PATH is what the image has and what a POSIX install has. On Windows it
+ * is a `.cmd` there, which no process starts without a shell, so the CLI the
+ * portal's own dependency ships runs under this node instead.
+ */
+export function piCommand(args: string[]): { command: string; args: string[] } {
+  const cli = process.platform === "win32" ? piCli() : undefined;
+  return cli ? { command: process.execPath, args: [cli, ...args] } : { command: "pi", args };
+}
+
+/**
  * A package that pi depends on, as pi loads it: found the way node would find it from pi's own folder,
  * so it is the copy pi itself runs, whether npm put it next to pi or inside it. Not a dependency of
  * the portal's own, so it is not on the portal's resolution path.

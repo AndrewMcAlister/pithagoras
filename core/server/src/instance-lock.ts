@@ -39,7 +39,8 @@ const answered = (address: string) =>
  *
  * A socket left by a server that ended answers nobody, and is replaced. Where
  * no socket can be made in the directory — a path too long for one, a file
- * system that has none — one named after the directory stands in, outside it.
+ * system that has none, Windows, where a socket is a named pipe and not a file
+ * in the folder — one named after the directory stands in, outside it.
  *
  * The directory is closed to everyone but its owner, on every start, one made
  * by an older version or by hand too: portal.db holds the channels' bot tokens
@@ -56,9 +57,12 @@ export async function holdDataDir(dir: string): Promise<boolean> {
   }
   const real = realpathSync(dir);
   const file = path.join(real, "portal.sock");
-  const named = `\0pithagoras-${createHash("sha256").update(real).digest("hex").slice(0, 32)}`;
+  const hash = createHash("sha256").update(real).digest("hex").slice(0, 32);
+  // A named pipe on Windows, which has no socket in a folder: one that goes when
+  // the process does, as the abstract one on Linux does.
+  const named = process.platform === "win32" ? `\\\\.\\pipe\\pithagoras-${hash}` : `\0pithagoras-${hash}`;
   // 108 bytes on Linux, the ending NUL included.
-  const places = Buffer.byteLength(file) < 108 ? [file, named] : [named];
+  const places = process.platform === "win32" ? [named] : Buffer.byteLength(file) < 108 ? [file, named] : [named];
   let failed: Error | undefined;
   for (const address of places) {
     for (let attempt = 0; attempt < 2; attempt++) {

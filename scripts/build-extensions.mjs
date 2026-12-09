@@ -12,6 +12,9 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..", "extensions");
+// npm is npm.cmd on Windows, and a .cmd is not started without a shell since Node
+// 20.12 (CVE-2024-27980): the command goes through the shell, with the folder
+// quoted for it, so that one with a space in its path still reaches npm whole.
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const step = (text) => console.log(`[${new Date().toISOString().slice(11, 19)}] ${text}`);
 
@@ -22,6 +25,6 @@ for (const folder of readdirSync(ROOT, { withFileTypes: true }).filter((entry) =
   const meta = JSON.parse(readFileSync(manifest, "utf8"));
   if (typeof meta.scripts?.build !== "string") continue;
   step(`building ${meta.name ?? folder}`);
-  execFileSync(npm, ["run", "build", "--silent", "--prefix", dir], { stdio: "inherit" });
+  execFileSync(`${npm} run build --silent --prefix "${dir}"`, { stdio: "inherit", shell: true });
 }
 step("DONE");

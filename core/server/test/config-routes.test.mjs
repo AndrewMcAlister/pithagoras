@@ -280,8 +280,10 @@ test("a package spec that is not one pi documents is refused before pi is run", 
 });
 
 test("a spec of a documented shape reaches pi as one argument of its own", async () => {
-  // A range, as an extension that requires a package installs it: within the versions it takes.
-  const specs = ["npm:pkg@1.0.0", "npm:@scope/pkg@2.1.0", "npm:pkg@^1.0.0", "npm:@scope/pkg@>=0.2.0 <1", "git:github.com/user/repo", "https://example.test/pkg.tgz", "./local/pkg", "/abs/pkg"];
+  // A range, as an extension that requires a package installs it: within the versions it takes. A folder is the one
+  // Settings → Extensions → Discover sends, which is the full path of a shipped extension: `/…` in the image, `C:\…` on
+  // Windows, a space in it and all.
+  const specs = ["npm:pkg@1.0.0", "npm:@scope/pkg@2.1.0", "npm:pkg@^1.0.0", "npm:@scope/pkg@>=0.2.0 <1", "git:github.com/user/repo", "https://example.test/pkg.tgz", "./local/pkg", "/abs/pkg", "/srv/my extensions/screen", "C:\\work\\pithagoras\\extensions\\screen", "C:/work/pithagoras/extensions/screen"];
   for (const spec of specs) assert.equal((await send("/api/packages", "POST", { spec })).status, 200, spec);
   assert.equal((await send("/api/packages", "DELETE", { spec: "npm:pkg@1.0.0" })).status, 200);
   assert.deepEqual(runs(), [...specs.map((s) => ["pi", "install", s]), ["pi", "remove", "npm:pkg@1.0.0"]]);

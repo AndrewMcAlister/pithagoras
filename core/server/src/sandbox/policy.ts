@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
+import { homedir } from "node:os";
 import path from "node:path";
 import { getSetting, putSetting } from "../db.js";
 import { DATA_DIR as DATA_SETTING, dataFolder } from "../data-dir.js";
@@ -64,7 +65,8 @@ const env = (name: string, fallback: string) => process.env[name] || fallback;
  * have, which for most of the system is readable and not writable.
  */
 export function defaultRules(): SandboxRule[] {
-  const home = path.resolve(env("HOME", "/data/home"));
+  // The portal's own home, as pi's files are found in it: `$HOME`, else the account's — Windows sets no `$HOME`.
+  const home = path.resolve(env("HOME", homedir()));
   return [
     { path: path.resolve(env("WORKSPACE_ROOT", env("WORKSPACES_DIR", "/workspaces"))), access: "write", note: "The projects." },
     { path: dataFolder("BIN_DIR", "bin"), access: "read", note: "Commands on PATH: run, not changed." },

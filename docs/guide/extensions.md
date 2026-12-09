@@ -63,7 +63,10 @@ running commands, so install ones you trust. The registry can be another one
 | npm | `npm:pi-llama-cpp` |
 | git | `git:github.com/user/repo@v1` |
 | url | `https://github.com/user/repo` |
-| path | `/absolute/path/to/package` |
+| path | `/absolute/path/to/package`, or `C:\path\to\package` on Windows |
+
+A folder is given by its full path: pi reads a relative one from wherever it
+runs.
 
 They persist across restarts, because `HOME` points at the data volume. **Update
 all** upgrades the installed packages; pi itself comes with the portal's version,

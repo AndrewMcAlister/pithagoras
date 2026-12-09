@@ -1,0 +1,11 @@
+{
+  "name": "pithagoras-screen",
+  "version": "0.1.0",
+  "description": "The screen of the machine the portal runs on, for the agent: a take_screenshot tool that puts the desktop in front of the model and in the chat",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": {},
+  "pithagoras": { "server": "./server.js" },
+  "scripts": { "build": "node build.mjs && tsc --noEmit -p ." },
+  "license": "Apache-2.0"
+}
