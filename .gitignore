@@ -1,5 +1,7 @@
 node_modules/
 dist/
+# Windows device name a POSIX shell redirect (`> nul`) can leave behind as a real file; it breaks `git add -A`
+nul
 # What the Update button puts aside while it installs and builds (core/server/src/update-files.ts)
 *.update-old
 data/

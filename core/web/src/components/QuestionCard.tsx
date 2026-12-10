@@ -67,15 +67,20 @@ export function QuestionCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [minimized, setMinimized] = useState(false);
+  /** A Submit pressed while an answer is still missing: marks the missing ones and puts the first in view. */
+  const [attempted, setAttempted] = useState(false);
   const card = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
   const list = useRef<HTMLDivElement>(null);
+  const fields = useRef(new Map<string, HTMLFieldSetElement>());
   const scrolled = useRef(0);
   const heading = title || t("Questions from the agent");
 
   const change = (id: string, patch: Partial<Draft>) => setDrafts((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
   const answers = Object.fromEntries(questions.flatMap((q) => { const a = answerOf(q, drafts[q.id]); return a === undefined ? [] : [[q.id, a]]; }));
   const complete = questions.every((q) => q.optional || Object.hasOwn(answers, q.id));
+  const answered = questions.filter((q) => Object.hasOwn(answers, q.id)).length;
+  const missing = (q: AgentQuestion) => !q.optional && !Object.hasOwn(answers, q.id);
 
   const respond = async (payload: { value?: unknown; cancelled?: boolean }) => {
     if (busy) return;
@@ -119,6 +124,15 @@ export function QuestionCard({
     refocus.current = `${q.id}\n${drafts[q.id].order[0]}\ndown`;
     change(q.id, { ranked: true });
   };
+  // A Submit pressed while an answer is missing says which, and puts the first one in view: a button that only
+  // looks disabled, with a question scrolled out of the card, is otherwise a form that does nothing.
+  useLayoutEffect(() => {
+    if (!attempted) return;
+    const first = questions.find((q) => !q.optional && !Object.hasOwn(answers, q.id));
+    const el = first ? fields.current.get(first.id) : undefined;
+    el?.scrollIntoView({ block: "nearest" });
+    el?.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+  }, [attempted]);
   const arrow = (q: AgentQuestion, label: string, dir: "up" | "down") => (el: HTMLButtonElement | null) => {
     const key = `${q.id}\n${label}\n${dir}`;
     if (el) arrows.current.set(key, el);
@@ -169,8 +183,16 @@ export function QuestionCard({
           const d = drafts[q.id];
           const legend = `${q.question}${q.optional ? ` (${t("optional")})` : ""}`;
           return (
-            <fieldset key={q.id} className="min-w-0" disabled={busy}>
+            <fieldset
+              key={q.id}
+              ref={(el) => { if (el) fields.current.set(q.id, el); else fields.current.delete(q.id); }}
+              className={`min-w-0${attempted && missing(q) ? " -m-2 rounded-lg p-2 ring-1 ring-danger/50" : ""}`}
+              disabled={busy}
+            >
               <legend className="mb-2 text-sm font-medium text-fg">{legend}</legend>
+              {attempted && missing(q) && (
+                <p className="mb-2 text-xs text-danger">{t("Needs an answer to submit.")}</p>
+              )}
 
               {(q.kind === "single" || q.kind === "multiple") && (
                 <div className="space-y-1">
@@ -271,11 +293,22 @@ export function QuestionCard({
         })}
       </div>
 
-      <footer className="flex justify-end gap-2 border-t border-line px-4 py-2.5">
+      <footer className="flex items-center justify-end gap-2 border-t border-line px-4 py-2.5">
+        <span className="mr-auto text-xs text-fg-faint">
+          {t("{done} of {total} answered", { done: answered, total: questions.length })}
+        </span>
         <button type="button" onClick={() => respond({ cancelled: true })} className="rounded-lg px-3 py-1.5 text-sm text-fg-muted hover:bg-fg/10">
           {t("Cancel")}
         </button>
-        <button type="button" disabled={busy || !complete} onClick={() => respond({ value: answers })} className={primarySmCls}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            if (!complete) { setAttempted(true); return; }
+            void respond({ value: answers });
+          }}
+          className={primarySmCls}
+        >
           <LuCheck className="h-3.5 w-3.5" /> {t("Submit")}
         </button>
       </footer>

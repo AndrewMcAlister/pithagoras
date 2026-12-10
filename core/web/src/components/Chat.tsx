@@ -1470,6 +1470,12 @@ export function Chat({
   });
 
   const send = async () => {
+    // A question card is open: a message sent now queues behind the run that waits on it — steering it never
+    // reaches while the tool is blocked — and stopping the run drops it as unsent. Say so and keep the text.
+    if (asking) {
+      setActionError(t("A question is waiting above. Answer it, or cancel it to chat."));
+      return;
+    }
     const msg = input.trim();
     if ((!msg && !attached.length) || sending || adding) return;
     launch(box.current?.closest("form")?.querySelector(".prompt-send") ?? null);
@@ -1587,6 +1593,11 @@ export function Chat({
   // the first, and one that fails goes back in the box rather than being lost.
   const spoken = useRef<Promise<unknown>>(Promise.resolve());
   const sendSpoken = (text: string) => {
+    if (asking) {
+      setActionError(t("A question is waiting above. Answer it, or cancel it to chat."));
+      insertSpoken(text);
+      return;
+    }
     spoken.current = spoken.current.then(async () => {
       try {
         await submit(text, false);
